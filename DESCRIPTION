@@ -1,7 +1,7 @@
 Package: antagonist
 Type: Package
 Title: Gene target prioritization and computational drug repurposing suite
-Version: 0.1.0
+Version: 1.0.1
 Authors@R: 
   c(person(given   = "Georgios",
            family  = "Voloudakis", 
@@ -29,6 +29,7 @@ Description: Tools to identify compounds that antagonize polygenic
 Depends: 
     R (>= 4.0.0),
     data.table,
+    pbapply,
     pbmcapply,
     stringr,
     plyr,

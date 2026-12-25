@@ -262,7 +262,7 @@ plot_tissue_drug_sensitivity_matrix <- function(
     if (!is.finite(plot.limit) || plot.limit == 0) plot.limit <- 1
 
     if (plot.value == "pseudoz") {
-      plot.limit <- ceiling(plot.limit)
+      plot.limit <- ceiling(plot.limit * 10) / 10
     } else if (plot.value == "rank") {
       plot.limit <- 100
     }
@@ -374,12 +374,17 @@ plot_tissue_drug_sensitivity_matrix <- function(
     gv_dir.create(fig.dir)
     pdf.file <- file.path(
       fig.dir,
-      paste0(output.prefix, "_", plot.date, ".pdf")
+      paste0(output.prefix, "_", plot.value, "_", plot.date, ".pdf")
     )
     png.file <- file.path(
       fig.dir,
-      paste0(output.prefix, "_", plot.date, ".png")
+      paste0(output.prefix, "_", plot.value, "_", plot.date, ".png")
     )
+    csv.file <- file.path(
+      fig.dir,
+      paste0(output.prefix, "_", plot.value, "_", plot.date, ".csv")
+    )
+    fwrite(plot.dt, file = csv.file)
 
     ggplot2::ggsave(
       filename = pdf.file,
@@ -396,6 +401,26 @@ plot_tissue_drug_sensitivity_matrix <- function(
       units = "in",
       dpi = dpi
     )
+
+    # Wide table for exactly the compounds and models shown in the plot
+    table.value <- if (plot.value == "rank") { "Rank" } else {
+      "Compound.pseudo.zscore" }
+
+    plot.table <- data.table::dcast(
+      plot.dt,
+      model_ID ~ pert_iname ,
+      value.var = table.value
+    )
+
+    table.file <- file.path(
+      fig.dir,
+      paste0(
+        output.prefix, "_", plot.value, "_", plot.date,
+        "_model_ID_by_pert_iname.csv"
+      )
+    )
+    data.table::fwrite(plot.table, file = table.file)
+
 
     output[[this.gwas]] <- list(
       plot = matrix.plot,

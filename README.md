@@ -26,13 +26,13 @@ A multithreaded R package and wrapper for gene target prioritization and computa
 <!-- TOC --><a name="how-to-cite-this-manuscript"></a>
 # How to cite this manuscript
 
-*If you use this package for gene target prioritization (GTP), cite::*
+*If you use this package for gene target prioritization (GTP), cite:*
 
 Voloudakis G, Vicari JM, Venkatesh S, Hoffman GE, Dobrindt K, Zhang W, Beckmann ND, Higgins CA, Argyriou S, Jiang S, Hoagland D, Gao L, Corvelo A, Cho K, Lee KM, Bian J, Lee JS, Iyengar SK, Luoh SW, Akbarian S, Striker R, Assimes TL, Schadt EE, Lynch JA, Merad M, tenOever BR, Charney AW; Mount Sinai COVID-19 Biobank; VA Million Veteran Program COVID-19 Science Initiative; Brennand KJ, Fullard JF, Roussos P. A translational genomics approach identifies IL10RB as the top candidate gene target for COVID-19 susceptibility. NPJ Genom Med. 2022 Sep 5;7(1):52. doi: [10.1038/s41525-022-00324-x](https://doi.org/10.1038/s41525-022-00324-x). PMID: [36064543](https://pubmed.ncbi.nlm.nih.gov/36064543/); PMCID: PMC9441828.
 
 *If you use this package for computational drug repurposing (CDR), cite:*
 
-Voloudakis G, Lee KM, Vicari JM, Zhang W, Hoagland D, Venkatesh S, Bian J, Anyfantakis M, Wu Z, Rahman S, Gao L, Cho K, Lee JS, Iyengar SK, Luoh S-W21,22, Themistocles L. Assimes16,17, Gabriel E. Hoffman1-4, Benjamin R. tenOever9-11, John F. Fullard1-4‡, Julie A. Lynch8,12‡, Panos Roussos1-4,6,7‡†.
+Voloudakis G, Lee KM, Vicari JM, Zhang W, Hoagland D, Venkatesh S, Bian J, Anyfantakis M, Wu Z, Rahman S, Gao L, Cho K, Lee JS, Iyengar SK, Luoh SW, Assimes TL, Hoffman GE, tenOever BR, Fullard JF, Lynch JA, Roussos P.
 
 *If you use the 5-method rank (default and only option at this moment), please cite the relevant paper:*
 
@@ -67,8 +67,8 @@ remotes::install_github('RGLab/cytolib')
 
 <!-- TOC --><a name="overview-of-the-inputs"></a>
 # Overview of the inputs
-1. [The perturbagen signature library](#-perturbagen-signature-library): a data.frame with known transcriptional signatures for compounds/shRNAs, etc, in this case LINCS
-2. A disease signature: a data.frame with genes and their respective changees (can be logFC, z-score, effect sizes, etc.)
+1. [The perturbagen signature library](#perturbagen-signature-library): a data.frame with known transcriptional signatures for compounds/shRNAs, etc, in this case LINCS
+2. A disease signature: a data.frame with genes and their respective changes (can be logFC, z-score, effect sizes, etc.)
 3. A recipe file: this is only required with job schedulers such as IBM's LSF; the wiki will be updated in the future for such applications.
 
 <!-- TOC --><a name="perturbagen-signature-library"></a>
@@ -78,7 +78,7 @@ We are currently using the Expanded CMap LINCS Resource 2020 signature files fro
 
 <!-- TOC --><a name="download-the-expanded-cmap-lincs-resource-2020-signature-files-from-clueio"></a>
 ## Download the Expanded CMap LINCS Resource 2020 signature files from clue.io:
-We are currently using the version last updated on 11/23/201 (created on 11/20/2020) which can be downloaded [here](https://clue.io/data/CMap2020#LINCS2020).
+We are currently using the version last updated on 11/23/2021 (created on 11/20/2021) which can be downloaded [here](https://clue.io/data/CMap2020#LINCS2020).
 
 The following files are required:
 
@@ -102,7 +102,7 @@ Out of the 1,201,944 signatures the vast majority are not considered reproducibl
 |is_gold (FALSE)   | 668,957             | 295,065
 |is_gold (TRUE)    | 109,565             | 128,357
 
-For our projects we include all `is_gold` signatures and do no filtering based on `is_exemplar` status. However, filtering for both will half the computational costs.
+For our projects we include all `is_gold` signatures and do no filtering based on `is_exemplar` status. However, filtering for both will roughly halve the computational costs.
 
 
 <!-- TOC --><a name="chunk-the-signature-files-in-rds-objects"></a>
@@ -128,11 +128,9 @@ The input data frame usually is a TWAS/GFI/DGE output file. If another file is u
 |`gwas`         | trait name
 |`model_ID`     | disease signature source, e.g. microglia, DLPFC, meta-analysis, etc.
 
-Of note, human transcripts are expected. If you need to use data from another species, genes have to be mapped to their othologs first. 
+Of note, human transcripts are expected. If you need to use data from another species, genes have to be mapped to their orthologs first. 
 
-For the purposes of the tutorial we will use 
-
-!!! Add file for testing !!!
+For the purposes of the tutorial we will use the file `RA.epixcan.csv.gz`, which is included in the package.
 
 <!-- TOC --><a name="run-the-analyses"></a>
 # Run the analyses
@@ -148,8 +146,8 @@ disease.sig.file <- system.file("extdata", "sample.datasets/RA.epixcan.csv.gz", 
 <!-- TOC --><a name="step-1-run-antagonism"></a>
 # STEP 1: Run antagonism
 For one trait-tissue combination, it takes about 23,800 thread-minutes on an Intel 10th gen core.
-> For testing if the pipeline is running, setting `prototyping = 10`, for example, which means that only 10/300 signatures will be used from each signature file would allow to see if there are any errors.
-> In the case that one is not interested in whether individual signatures significantly reverse the disease signature, but want to use just the aggregation and prioritiziation pipeline, they can set `noperm=3` (default is 100) as in this tutorial. This decreases runtime and RAM usage significantly
+> For testing if the pipeline is running, setting `prototyping = 1`, for example, which means that only 1 signature file (~300 signatures) will be used for each perturbagen type, would allow to see if there are any errors.
+> In the case that one is not interested in whether individual signatures significantly reverse the disease signature, but want to use just the aggregation and prioritization pipeline, they can set `noperm=3` (default is 100) as in this tutorial. This decreases runtime and RAM usage significantly
 > Default `n.threads` setting is to use all available logical CPUs minus 2 which assumes server-grade RAM availability. In consumer-grade hardware, this may need to be decreased.
 
 ```
@@ -168,11 +166,11 @@ noperm         = 3 # this is just for the tutorial to reduce run times
 aggregate_and_prioritize()
 ```
 
-> Please note that the default way of meta-analyzing the results is pulling all the tissues or cell types (whatever is in model_ID) together.
+> By default, results are produced for each tissue or cell type (whatever is in `model_ID`) separately. If there is more than one, they are also pooled together in the `ALL` folder.
 
 <!-- TOC --><a name="step-3-the-output"></a>
 # STEP 3: The output
-This is the out put folder structure, if there are more than one tissues parsed, then 
+This is the output folder structure. The `ALL` folder is only created if there is more than one `model_ID`.
 ```
 .
 └── results
@@ -235,17 +233,17 @@ A few useful column definitions across files are the following:
 
 |Column|Description
 |---|---|
-|Compound|Compound name|
+|pert_iname|Compound or gene name|
 |Rank|Compound/moa rank|
 |\*.MW.p|Compound/moa Mann-Whitney U test p value; this considers the full distribution prior any filtering, e.g. for launched compounds|
-|\*.MW.FDR|FDR-adjusted \*.MW.P values|
-|\*.pseudo.zscore|Compound/MOA pseudo zscore, a positive score means that it is predicted to antagonize the trait: -(Hedges-Lehmann estimator for compound / SD average ranks of all compounds) while considering compounds from all clinical phases (not just the “launched: ones)|
+|\*.MW.FDR|FDR-adjusted \*.MW.p values|
+|\*.pseudo.zscore|Compound/MOA pseudo zscore, a positive score means that it is predicted to antagonize the trait: -(Hodges-Lehmann estimator / SD of the average ranks) while considering compounds from all clinical phases (not just the “launched” ones)|
 |target|Target gene(s)|
 |disease_area|Disease area for compound indication|
 |indication|Compound indication|
-|N_experiments|Number of experiments/signatures prior to any filtering|
+|N_experiments|Number of signature results for the compound or gene, counted across all `gwas` and `model_ID` values in the input and prior to any filtering|
 
-Average rank (`AvgRank`) distribution plots are also generated for diagnostic purposes. Please note that when using cluster comparison signatures, the z-scores of the disease signatures and the `AvgRank` distributions may not be normally distributed, but the pipeline is non-parametric and can accomodate for that.
+Average rank (`AvgRank`) distribution plots are also generated for diagnostic purposes. Please note that when using cluster comparison signatures, the z-scores of the disease signatures and the `AvgRank` distributions may not be normally distributed, but the pipeline is non-parametric and can accommodate for that.
 
 ![CDR AvgRank Distribution](/data-raw/readme.images/RA_cdr_AvgRank_distribution_landscape.png)
 
@@ -281,10 +279,10 @@ gtp_pvalue_qqplot(    ### Parameters
   stouffer.ma     = TRUE,
   z.score.scaling = "before",
   twas.df         = disease.sig.file,
-  figure.name     = "gtp_actions", # main body of the name of the figure
+  figure.name     = "gtp_actions" # main body of the name of the figure
 )
 ```
-In this there is no actionable gene that demonstrates a FDR-significant compbined score while also having FDR-significant dysregulation in the disease signatures and antagonism via shRNA/overexpression/CRISPR.
+In this there is no actionable gene that demonstrates a FDR-significant combined score while also having FDR-significant dysregulation in the disease signatures and antagonism via shRNA/overexpression/CRISPR.
 
-![actinomycin D in RA](/data-raw/readme.images/prioritization.stouffer.scaled.before.png)
+![Gene-target prioritization in RA](/data-raw/readme.images/prioritization.stouffer.scaled.before.png)
 
